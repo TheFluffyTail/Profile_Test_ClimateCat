@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Марселин — Кошка-климатолог 🐾</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #FAF3E0;
+      --cream-dark: #F0E6C8;
+      --orange:     #C8621A;
+      --orange-lt:  #E07E32;
+      --orange-glow:#F3A76B;
+      --brown:      #5C3317;
+      --black:      #1A1008;
+      --white:      #FFFDF8;
+      --text:       #2E1A06;
+      --text-muted: #7A5C3A;
+      --radius-lg:  1.5rem;
+      --radius-xl:  2.5rem;
+      --shadow-warm: 0 8px 40px 0 rgba(200,98,26,.18);
+      --shadow-card: 0 4px 24px 0 rgba(92,51,23,.13);
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
+
+    img { display: block; max-width: 100%; }
+
+    a { color: inherit; text-decoration: none; }
+
+    section { position: relative; }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--cream-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 8px; }
+
+    /* ─── UTILITIES ─── */
+    .container {
+      width: min(1160px, 100%);
+      margin-inline: auto;
+      padding-inline: clamp(1.2rem, 5vw, 3rem);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: var(--orange-glow);
+      color: var(--brown);
+      font-weight: 700;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .35rem .9rem;
+      border-radius: 999px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .85rem 2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+      box-shadow: 0 4px 20px rgba(200,98,26,.35);
+    }
+    .btn-primary:hover {
+      background: var(--orange-lt);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(200,98,26,.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--orange);
+      border: 2px solid var(--orange);
+    }
+    .btn-outline:hover {
+      background: var(--orange);
+      color: var(--white);
+      transform: translateY(-3px);
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    .noise::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── ANIMATED REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-36px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal-left.visible { opacity:1; transform:none; }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(36px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal-right.visible { opacity:1; transform:none; }
+
+    /* delay helpers */
+    .delay-1 { transition-delay: .1s !important; }
+    .delay-2 { transition-delay: .2s !important; }
+    .delay-3 { transition-delay: .3s !important; }
+    .delay-4 { transition-delay: .4s !important; }
+
+    /* ══════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════ */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1rem 0;
+      transition: background var(--transition), box-shadow var(--transition), padding var(--transition);
+    }
+    #nav.scrolled {
+      background: rgba(250,243,224,.92);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 2px 24px rgba(92,51,23,.1);
+      padding: .55rem 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--brown);
+    }
+    .nav-logo .paw {
+      width: 2.2rem;
+      height: 2.2rem;
+      background: var(--orange);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: transform var(--transition);
+    }
+    .nav-logo:hover .paw { transform: rotate(20deg) scale(1.1); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-weight: 600;
+      font-size: .95rem;
+      color: var(--brown);
+      position: relative;
+      padding-bottom: 2px;
+      transition: color var(--transition);
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--orange);
+      border-radius: 2px;
+      transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--orange); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--orange);
+      color: var(--white) !important;
+      padding: .48rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700 !important;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition) !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover {
+      background: var(--brown) !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 4px 16px rgba(92,51,23,.25) !important;
+    }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 2.4rem;
+      height: 2.4rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .hamburger span {
+      width: 100%;
+      height: 2px;
+      background: var(--brown);
+      border-radius: 2px;
+      transition: var(--transition);
+      display: block;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(250,243,224,.97);
+      backdrop-filter: blur(16px);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--brown);
+      transition: color var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--orange); }
+    .mobile-menu .close-btn {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      font-size: 2rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--brown);
+    }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+    #hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(145deg, var(--cream) 0%, #F5E4C0 55%, #EDD39C 100%);
+      padding-top: 6rem;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .hero-eyebrow { margin-bottom: 1.2rem; }
+    .hero-title {
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      color: var(--black);
+      margin-bottom: 1.2rem;
+      line-height: 1.08;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--orange);
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      color: var(--text-muted);
+      max-width: 44ch;
+      margin-bottom: 2.2rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .85rem;
+      margin-bottom: 3rem;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--orange);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: .8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* hero photo */
+    .hero-photo-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .hero-photo-blob {
+      position: absolute;
+      inset: -5%;
+      background: radial-gradient(ellipse at 60% 40%, #E07E32 0%, #F3A76B 40%, transparent 70%);
+      border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+      animation: blobmorph 8s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes blobmorph {
+      0%,100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; transform: rotate(0deg) scale(1); }
+      33%      { border-radius: 45% 55% 40% 60% / 60% 40% 60% 40%; transform: rotate(4deg) scale(1.03); }
+      66%      { border-radius: 55% 45% 60% 40% / 40% 55% 45% 55%; transform: rotate(-3deg) scale(.97); }
+    }
+    .hero-photo-frame {
+      position: relative;
+      z-index: 1;
+      width: min(420px, 90%);
+      aspect-ratio: 4/5;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-warm), 0 0 0 6px rgba(255,253,248,.6);
+      animation: floatY 5s ease-in-out infinite;
+    }
+    .hero-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-16px); }
+    }
+
+    /* floating stickers */
+    .sticker {
+      position: absolute;
+      z-index: 2;
+      background: var(--white);
+      border-radius: 1rem;
+      padding: .55rem .9rem;
+      box-shadow: var(--shadow-card);
+      font-weight: 700;
+      font-size: .88rem;
+      white-space: nowrap;
+      animation: floatSticker 4s ease-in-out infinite;
+    }
+    .sticker-1 { bottom: 12%; left: -8%; animation-delay: 0s; }
+    .sticker-2 { top: 8%;  right: -8%; animation-delay: 1.5s; }
+    .sticker-3 { top: 42%; left: -10%; animation-delay: .8s; font-size: .78rem; }
+    @keyframes floatSticker {
+      0%,100% { transform: translateY(0) rotate(-1deg); }
+      50%      { transform: translateY(-8px) rotate(2deg); }
+    }
+    .sticker-icon { font-size: 1.2rem; }
+
+    /* ══════════════════════════════════════════
+       ABOUT
+    ══════════════════════════════════════════ */
+    #about {
+      padding: 7rem 0;
+      background: var(--white);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-img-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--cream-dark);
+      border-radius: var(--radius-xl);
+      transform: rotate(3deg);
+      z-index: 0;
+    }
+    .about-img-main {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      box-shadow: var(--shadow-warm);
+      transition: transform var(--transition);
+    }
+    .about-img-main:hover { transform: scale(1.02); }
+    .about-img-main img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .about-fact-card {
+      position: absolute;
+      z-index: 2;
+      background: var(--orange);
+      color: var(--white);
+      padding: .9rem 1.2rem;
+      border-radius: 1.2rem;
+      font-size: .85rem;
+      font-weight: 700;
+      max-width: 180px;
+      line-height: 1.4;
+      box-shadow: var(--shadow-warm);
+    }
+    .about-fact-card.top { top: -1.5rem; right: -1.5rem; }
+    .about-fact-card.bottom { bottom: -1.5rem; left: -1.5rem; background: var(--brown); }
+
+    .section-eyebrow { margin-bottom: .8rem; }
+    .section-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      color: var(--black);
+      margin-bottom: 1.4rem;
+    }
+    .section-title span { color: var(--orange); }
+    .about-text p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+    .about-text strong { color: var(--text); }
+
+    .traits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .9rem;
+      margin-top: 2rem;
+    }
+    .trait-card {
+      background: var(--cream);
+      border-radius: 1.1rem;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .trait-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+    .trait-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+    .trait-title {
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--brown);
+      margin-bottom: .2rem;
+    }
+    .trait-desc { font-size: .82rem; color: var(--text-muted); }
+
+    /* ══════════════════════════════════════════
+       TOPICS
+    ══════════════════════════════════════════ */
+    #topics {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, var(--cream) 0%, var(--cream-dark) 100%);
+    }
+    .topics-header {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 4rem;
+    }
+    .topics-header .section-title { margin-bottom: .8rem; }
+    .topics-header p { color: var(--text-muted); font-size: 1.05rem; }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .topic-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: default;
+    }
+    .topic-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-glow));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .topic-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-warm); }
+    .topic-card:hover::before { transform: scaleX(1); }
+
+    .topic-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--orange-glow);
+      opacity: .35;
+      line-height: 1;
+      margin-bottom: .3rem;
+    }
+    .topic-emoji {
+      font-size: 2.4rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .topic-title {
+      font-size: 1.28rem;
+      color: var(--black);
+      margin-bottom: .65rem;
+    }
+    .topic-desc { color: var(--text-muted); font-size: .95rem; }
+    .topic-tag {
+      display: inline-block;
+      margin-top: 1.2rem;
+      background: var(--cream);
+      color: var(--orange);
+      font-size: .76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+    }
+
+    /* ══════════════════════════════════════════
+       INFOGRAPHIC TEASER / FUN FACTS
+    ══════════════════════════════════════════ */
+    #funfact {
+      padding: 6rem 0;
+      background: var(--black);
+      overflow: hidden;
+    }
+    .funfact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .funfact-text .section-title { color: var(--white); }
+    .funfact-text .section-title span { color: var(--orange-glow); }
+    .funfact-text p { color: #B8A88A; font-size: 1.05rem; margin-bottom: 1.5rem; }
+    .funfact-text .badge { background: var(--brown); color: var(--orange-glow); margin-bottom: 1rem; }
+
+    .facts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .fact-item {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 1.1rem;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .fact-item:hover {
+      background: rgba(200,98,26,.15);
+      border-color: rgba(200,98,26,.4);
+    }
+    .fact-bullet {
+      width: 2.2rem;
+      height: 2.2rem;
+      background: var(--orange);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .fact-text { color: #D4C4A8; font-size: .95rem; line-height: 1.55; }
+    .fact-text strong { color: var(--white); }
+
+    /* inline climate chart */
+    .chart-wrap {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .chart-title {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      font-size: 1.1rem;
+      margin-bottom: .5rem;
+    }
+    .chart-sub { color: #8A7A60; font-size: .8rem; margin-bottom: 1.8rem; }
+
+    .bar-chart { display: flex; flex-direction: column; gap: .9rem; }
+    .bar-row { display: flex; align-items: center; gap: .8rem; }
+    .bar-label { color: #B8A88A; font-size: .8rem; font-weight: 600; width: 2.5rem; text-align: right; flex-shrink: 0; }
+    .bar-track {
+      flex: 1;
+      height: 1.6rem;
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-glow));
+      width: 0%;
+      transition: width 1.4s cubic-bezier(.4,0,.2,1);
+      position: relative;
+    }
+    .bar-fill::after {
+      content: attr(data-val);
+      position: absolute;
+      right: .6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .7rem;
+      font-weight: 700;
+      color: rgba(255,255,255,.9);
+    }
+    .cat-icon { font-size: 1rem; flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════
+       CONTACTS
+    ══════════════════════════════════════════ */
+    #contacts {
+      padding: 7rem 0;
+      background: var(--white);
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .contacts-info .section-title { margin-bottom: 1rem; }
+    .contacts-info > p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 2rem; }
+
+    .location-cards { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+    .location-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      background: var(--cream);
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.4rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .location-card:hover {
+      transform: translateX(6px);
+      box-shadow: var(--shadow-card);
+    }
+    .loc-icon {
+      width: 2.8rem;
+      height: 2.8rem;
+      background: var(--orange);
+      border-radius: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .loc-label {
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--brown);
+      margin-bottom: .2rem;
+    }
+    .loc-value { font-size: .93rem; color: var(--text-muted); }
+
+    .social-row {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .85rem;
+      background: var(--cream-dark);
+      color: var(--brown);
+      transition: var(--transition);
+    }
+    .social-btn:hover {
+      background: var(--orange);
+      color: var(--white);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(200,98,26,.3);
+    }
+
+    /* contact form */
+    .contact-form-wrap {
+      background: var(--cream);
+      border-radius: var(--radius-xl);
+      padding: 2.8rem;
+      box-shadow: var(--shadow-card);
+    }
+    .contact-form-wrap h3 {
+      font-size: 1.6rem;
+      color: var(--black);
+      margin-bottom: .5rem;
+    }
+    .contact-form-wrap p {
+      color: var(--text-muted);
+      font-size: .93rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: .88rem;
+      color: var(--brown);
+      margin-bottom: .45rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--cream-dark);
+      border-radius: .85rem;
+      padding: .85rem 1.1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(200,98,26,.12);
+    }
+    .form-textarea { resize: vertical; min-height: 110px; }
+    .form-submit {
+      width: 100%;
+      justify-content: center;
+      font-size: 1.02rem;
+      padding: 1rem;
+    }
+
+    /* success toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--brown);
+      color: var(--white);
+      padding: 1rem 1.6rem;
+      border-radius: 1rem;
+      font-weight: 700;
+      font-size: .95rem;
+      box-shadow: var(--shadow-warm);
+      transform: translateY(120%);
+      transition: transform .5s cubic-bezier(.4,0,.2,1);
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer {
+      background: var(--black);
+      color: #8A7A60;
+      padding: 2.8rem 0;
+      font-size: .88rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-links a { color: #8A7A60; transition: color var(--transition); }
+    .footer-links a:hover { color: var(--orange-glow); }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .about-grid,
+      .funfact-inner,
+      .contacts-grid { grid-template-columns: 1fr; }
+
+      .hero-grid { gap: 3rem; }
+      .about-grid { gap: 3rem; }
+      .funfact-inner { gap: 3rem; }
+
+      .hero-photo-wrap { order: -1; }
+      .hero-photo-frame { width: min(340px, 90%); }
+      .sticker-1 { left: 2%; }
+      .sticker-2 { right: 2%; }
+      .sticker-3 { left: 2%; }
+
+      .about-img-wrap { max-width: 500px; margin: 0 auto; }
+      .about-fact-card.top  { right: -.5rem; }
+      .about-fact-card.bottom { left: -.5rem; }
+
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .contacts-grid { gap: 2.5rem; }
+    }
+
+    @media (max-width: 560px) {
+      .hero-title { font-size: 2.4rem; }
+      .traits-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1rem; }
+      .topics-grid { grid-template-columns: 1fr; }
+      .contact-form-wrap { padding: 1.8rem; }
+    }
+
+    /* ══════════════════════════════════════════
+       DECORATIVE DIVIDERS
+    ══════════════════════════════════════════ */
+    .wave-divider svg { display: block; }
+
+    /* paw prints background decoration */
+    .paw-bg {
+      pointer-events: none;
+      position: absolute;
+      font-size: 4rem;
+      opacity: .04;
+      user-select: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAV ══ -->
+  <nav id="nav">
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-logo">
+        <span class="paw">🐾</span>
+        Марселин
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#about">О Марселин</a></li>
+        <li><a href="#topics">Темы</a></li>
+        <li><a href="#funfact">Факты</a></li>
+        <li><a href="#contacts" class="nav-cta">Написать 🐾</a></li>
+      </ul>
+
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="close-btn" id="closeMenu">✕</button>
+    <a href="#about"    class="mob-link">О Марселин</a>
+    <a href="#topics"   class="mob-link">Темы</a>
+    <a href="#funfact"  class="mob-link">Факты</a>
+    <a href="#contacts" class="mob-link">Написать</a>
+  </div>
+
+  <!-- ══ HERO ══ -->
+  <section id="hero">
+    <span class="paw-bg" style="top:10%;left:4%;transform:rotate(-20deg)">🐾</span>
+    <span class="paw-bg" style="bottom:12%;right:5%;transform:rotate(30deg)">🐾</span>
+    <div class="container">
+      <div class="hero-grid">
+
+        <!-- text -->
+        <div class="reveal">
+          <div class="hero-eyebrow">
+            <span class="badge">🌍 Кошачья климатология</span>
+          </div>
+          <h1 class="hero-title">
+            Привет!<br/>Я <em>Марселин</em> —<br/>кошка с миссией
+          </h1>
+          <p class="hero-subtitle">
+            Трёхцветная арлекин вислоухая хайлендфолд, которая изучает климатические изменения и учится рисовать инфографику. Да, это возможно — и лапы мне почти не мешают.
+          </p>
+          <div class="hero-actions">
+            <a href="#about"    class="btn btn-primary">Познакомиться ↓</a>
+            <a href="#contacts" class="btn btn-outline">Написать мне</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-num">3</span>
+              <span class="stat-label">цвета шерсти</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">∞</span>
+              <span class="stat-label">любопытства</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">1.5°</span>
+              <span class="stat-label">это много, Карл!</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">16h</span>
+              <span class="stat-label">сна в день</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- photo -->
+        <div class="hero-photo-wrap reveal" style="transition-delay:.15s">
+          <div class="hero-photo-blob"></div>
+          <div class="hero-photo-frame">
+            <img
+              src="https://images.pexels.com/photos/10884028/pexels-photo-10884028.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=650"
+              alt="Марселин — трёхцветная вислоухая кошечка"
+              loading="eager"
+            />
+          </div>
+          <div class="sticker sticker-1">🌡️ &nbsp;+1.5°C — уже жарко!</div>
+          <div class="sticker sticker-2">📊 Учусь инфографике</div>
+          <div class="sticker sticker-3" style="color:var(--orange)">Хайлендфолд 🐱</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- wave -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--cream);">
+      <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill="var(--white)"/>
+    </svg>
+  </div>
+
+  <!-- ══ ABOUT ══ -->
+  <section id="about">
+    <span class="paw-bg" style="bottom:5%;left:2%;font-size:6rem">🐾</span>
+    <div class="container">
+      <div class="about-grid">
+
+        <!-- image column -->
+        <div class="about-img-wrap reveal-left">
+          <div class="about-img-bg"></div>
+          <div class="about-img-main">
+            <img
+              src="https://images.pexels.com/photos/30454902/pexels-photo-30454902.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=650"
+              alt="Марселин задумчивая"
+              loading="lazy"
+            />
+          </div>
+          <div class="about-fact-card top">
+            🏔️ Хайлендфолд<br/>«горный» вариант
+          </div>
+          <div class="about-fact-card bottom">
+            🎨 Арлекин — значит большие рыжие пятна
+          </div>
+        </div>
+
+        <!-- text column -->
+        <div class="reveal-right">
+          <div class="section-eyebrow">
+            <span class="badge">Автопортрет</span>
+          </div>
+          <h2 class="section-title">Кто такая <span>Марселин</span>?</h2>
+          <div class="about-text">
+            <p>
+              <strong>Официально:</strong> трёхцветная арлекин вислоухая хайлендфолд с длинной шерстью, сложенными ушами и взглядом философа, который видит слишком много документальных фильмов про таяние ледников.
+            </p>
+            <p>
+              <strong>Неофициально:</strong> специалист по лежанию на клавиатуре именно тогда, когда хозяйка набирает важный текст про выбросы CO₂. Но не осуждайте — я слежу за данными изнутри ноутбука.
+            </p>
+            <p>
+              Я родилась с тремя убеждениями: <em>климат меняется, инфографика помогает понять это даже котам</em>, и что самый эффективный способ привлечь внимание к проблеме — это сделать очень милое лицо.
+            </p>
+            <p>
+              Сейчас осваиваю Datawrapper и Canva (лапой это немного сложнее, чем кажется), читаю IPCC-доклады и периодически сплю прямо на распечатанных графиках температур — для вдохновения.
+            </p>
+          </div>
+
+          <div class="traits-grid">
+            <div class="trait-card">
+              <span class="trait-icon">🔬</span>
+              <div>
+                <div class="trait-title">Научный склад ума</div>
+                <div class="trait-desc">Люблю данные больше, чем котлеты. Почти.</div>
+              </div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">🎨</span>
+              <div>
+                <div class="trait-title">Художественная душа</div>
+                <div class="trait-desc">Инфографика — это искусство, но со статистикой.</div>
+              </div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">😴</span>
+              <div>
+                <div class="trait-title">Ценитель сна</div>
+                <div class="trait-desc">16 часов = оптимальный режим для планирования спасения планеты.</div>
+              </div>
+            </div>
+            <div class="trait-card">
+              <span class="trait-icon">🌿</span>
+              <div>
+                <div class="trait-title">Эко-активистка</div>
+                <div class="trait-desc">Наполнитель только биоразлагаемый, лоток раздельный.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- wave -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--white);">
+      <path d="M0,40 C360,0 720,80 1080,30 C1260,5 1380,60 1440,40 L1440,80 L0,80 Z" fill="var(--cream)"/>
+    </svg>
+  </div>
+
+  <!-- ══ TOPICS ══ -->
+  <section id="topics">
+    <div class="container">
+      <div class="topics-header reveal">
+        <span class="badge" style="margin-bottom:.9rem">Мои интересы</span>
+        <h2 class="section-title">Темы, которые <span>мурлычат</span> мне в ухо</h2>
+        <p>Изучаю всё что связано с климатом — от таяния льдов до углеродного следа кошачьего корма (да, я проверила).</p>
+      </div>
+
+      <div class="topics-grid">
+
+        <div class="topic-card reveal delay-1">
+          <div class="topic-num">01</div>
+          <span class="topic-emoji">🌡️</span>
+          <h3 class="topic-title">Глобальное потепление</h3>
+          <p class="topic-desc">
+            +1.5°C звучит несерьёзно, пока не понимаешь, что это означает для 37 миллионов видов. Включая котов, которые любят прохладные подоконники.
+          </p>
+          <span class="topic-tag">Климат</span>
+        </div>
+
+        <div class="topic-card reveal delay-2">
+          <div class="topic-num">02</div>
+          <span class="topic-emoji">🧊</span>
+          <h3 class="topic-title">Таяние ледников и льдов</h3>
+          <p class="topic-desc">
+            Каждый год Гренландия теряет около 280 миллиардов тонн льда. Я пересчитала это в размеры диванов — цифра пугает больше.
+          </p>
+          <span class="topic-tag">Криосфера</span>
+        </div>
+
+        <div class="topic-card reveal delay-3">
+          <div class="topic-num">03</div>
+          <span class="topic-emoji">📊</span>
+          <h3 class="topic-title">Инфографика и данные</h3>
+          <p class="topic-desc">
+            Учусь рассказывать о сложном просто — через графики, диаграммы и очень выразительный взгляд. Инструменты: Canva, Datawrapper и лапа (основной).
+          </p>
+          <span class="topic-tag">Дизайн данных</span>
+        </div>
+
+        <div class="topic-card reveal delay-4">
+          <div class="topic-num">04</div>
+          <span class="topic-emoji">🌊</span>
+          <h3 class="topic-title">Подъём уровня моря</h3>
+          <p class="topic-desc">
+            К 2100 году уровень океана может подняться на метр. Это тревожно — особенно для котиков, которые любят гулять у воды, но не любят мочить лапы.
+          </p>
+          <span class="topic-tag">Океанология</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- wave -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--cream-dark);">
+      <path d="M0,20 C300,70 600,0 900,40 C1100,65 1300,10 1440,35 L1440,80 L0,80 Z" fill="var(--black)"/>
+    </svg>
+  </div>
+
+  <!-- ══ FUN FACTS + CHART ══ -->
+  <section id="funfact">
+    <div class="container">
+      <div class="funfact-inner">
+
+        <div class="funfact-text reveal-left">
+          <span class="badge">🐾 Котовые факты</span>
+          <h2 class="section-title" style="margin-top:.8rem">
+            Что я узнала,<br/><span>пока изучала</span> климат
+          </h2>
+          <p>
+            Серьёзная наука — не только для серьёзных существ. Вот несколько фактов, которые я нашла между двумя снами:
+          </p>
+
+          <div class="facts-list">
+            <div class="fact-item">
+              <span class="fact-bullet">🌍</span>
+              <p class="fact-text"><strong>2023 год</strong> стал самым жарким за всю историю метеонаблюдений — на 1.45°C выше доиндустриального уровня.</p>
+            </div>
+            <div class="fact-item">
+              <span class="fact-bullet">🐟</span>
+              <p class="fact-text">Кораллы занимают <strong>менее 1%</strong> морского дна, но дают дом <strong>25%</strong> всех морских видов. Включая рыбу, которую я очень люблю.</p>
+            </div>
+            <div class="fact-item">
+              <span class="fact-bullet">🌱</span>
+              <p class="fact-text">Одно взрослое дерево поглощает ~22 кг CO₂ в год. Я поглощаю примерно столько же воздуха во сне — но в другую сторону.</p>
+            </div>
+            <div class="fact-item">
+              <span class="fact-bullet">🏭</span>
+              <p class="fact-text">Производство <strong>1 кг говядины</strong> выделяет столько CO₂, сколько автомобиль проезжает за 250 км. Поэтому я теперь требую рыбу.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart column -->
+        <div class="reveal-right">
+          <div class="chart-wrap">
+            <h3 class="chart-title">🌡️ Моя готовность к разным климатическим вызовам</h3>
+            <p class="chart-sub">по шкале «сплю» — «написала доклад», данные самооценочные</p>
+            <div class="bar-chart" id="barChart">
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Читать</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="88" data-val="88%"></div>
+                </div>
+                <span class="cat-icon">📚</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Спать</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="100" data-val="100%"></div>
+                </div>
+                <span class="cat-icon">😴</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Рисовать</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="63" data-val="63%"></div>
+                </div>
+                <span class="cat-icon">🎨</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Данные</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="72" data-val="72%"></div>
+                </div>
+                <span class="cat-icon">📊</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Мурчать</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="97" data-val="97%"></div>
+                </div>
+                <span class="cat-icon">🐾</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" style="font-size:.7rem;width:3.5rem">Типить</span>
+                <div class="bar-track">
+                  <div class="bar-fill" data-target="41" data-val="41%"></div>
+                </div>
+                <span class="cat-icon">⌨️</span>
+              </div>
+            </div>
+
+            <div style="margin-top:1.8rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.08);">
+              <p style="color:#8A7A60;font-size:.8rem;font-style:italic">
+                * Печатать лапой — это искусство. Я работаю над этим. Преимущественно во сне.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- wave -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--black);">
+      <path d="M0,50 C200,10 500,70 800,30 C1050,0 1250,60 1440,45 L1440,80 L0,80 Z" fill="var(--white)"/>
+    </svg>
+  </div>
+
+  <!-- ══ CONTACTS ══ -->
+  <section id="contacts">
+    <span class="paw-bg" style="top:5%;right:3%;font-size:5rem;transform:rotate(15deg)">🐾</span>
+    <div class="container">
+
+      <div style="text-align:center;max-width:580px;margin:0 auto 4rem;" class="reveal">
+        <span class="badge">📍 Найти Марселин</span>
+        <h2 class="section-title" style="margin-top:.8rem">Где <span>живёт</span> и куда ездит</h2>
+      </div>
+
+      <div class="contacts-grid">
+
+        <!-- info -->
+        <div class="reveal-left">
+          <p>
+            Базируюсь в тёплой квартире с хорошим видом из окна — для наблюдений за погодой это критически важно. Периодически выезжаю в гости и докладываю оттуда.
+          </p>
+
+          <div class="location-cards">
+            <div class="location-card">
+              <div class="loc-icon">🏠</div>
+              <div>
+                <div class="loc-label">Домашняя база</div>
+                <div class="loc-value">Москва, уютная квартира с подоконником и батареей</div>
+              </div>
+            </div>
+            <div class="location-card">
+              <div class="loc-icon">🏡</div>
+              <div>
+                <div class="loc-label">Была в гостях</div>
+                <div class="loc-value">Дача под Рязанью — наблюдала за погодой, ела свежую рыбу</div>
+              </div>
+            </div>
+            <div class="location-card">
+              <div class="loc-icon">✈️</div>
+              <div>
+                <div class="loc-label">Мечтаю посетить</div>
+                <div class="loc-value">Арктику — понять, что там происходит со льдами вживую</div>
+              </div>
+            </div>
+            <div class="location-card">
+              <div class="loc-icon">📬</div>
+              <div>
+                <div class="loc-label">Написать мне</div>
+                <div class="loc-value">marceline@climate-cat.ru — отвечаю между снами</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="social-row">
+            <a href="#" class="social-btn">🐦 Твиттер / X</a>
+            <a href="#" class="social-btn">📸 Инстаграм</a>
+            <a href="#" class="social-btn">📬 Телеграм</a>
+          </div>
+        </div>
+
+        <!-- form -->
+        <div class="contact-form-wrap reveal-right">
+          <h3>Написать Марселин</h3>
+          <p>Обсудим климат, инфографику или просто пообщаемся. Отвечу, как только проснусь 🐾</p>
+          <form id="contactForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="name">Ваше имя</label>
+              <input class="form-input" type="text" id="name" placeholder="Как вас зовут?" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email</label>
+              <input class="form-input" type="email" id="email" placeholder="your@email.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="topic">Тема</label>
+              <select class="form-input" id="topic">
+                <option value="">Выберите тему...</option>
+                <option>🌡️ Климатические изменения</option>
+                <option>📊 Инфографика</option>
+                <option>🐾 Просто поговорить</option>
+                <option>🎁 Принести угощение</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="message">Сообщение</label>
+              <textarea class="form-textarea" id="message" placeholder="Расскажите что-нибудь интересное..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary form-submit">Отправить 🐾</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-logo">
+        <span>🐾</span> Марселин
+      </div>
+      <p>© 2025 Марселин. Сделано с мурмуром и заботой о планете.</p>
+      <div class="footer-links">
+        <a href="#about">О Марселин</a>
+        <a href="#topics">Темы</a>
+        <a href="#contacts">Контакты</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">🐾 Мурр! Сообщение отправлено!</div>
+
+  <!-- ══ JS ══ -->
+  <script>
+    /* ── Sticky nav ── */
+    const nav = document.getElementById('nav');
+    const onScroll = () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* ── Mobile menu ── */
+    const hamburger   = document.getElementById('hamburger');
+    const mobileMenu  = document.getElementById('mobileMenu');
+    const closeMenu   = document.getElementById('closeMenu');
+    const mobLinks    = document.querySelectorAll('.mob-link');
+
+    const openMob  = () => { mobileMenu.classList.add('open'); hamburger.classList.add('open'); document.body.style.overflow='hidden'; };
+    const closeMob = () => { mobileMenu.classList.remove('open'); hamburger.classList.remove('open'); document.body.style.overflow=''; };
+
+    hamburger.addEventListener('click', () => mobileMenu.classList.contains('open') ? closeMob() : openMob());
+    closeMenu.addEventListener('click', closeMob);
+    mobLinks.forEach(l => l.addEventListener('click', closeMob));
+
+    /* ── Reveal on scroll ── */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ── Animated bars ── */
+    const bars = document.querySelectorAll('.bar-fill');
+    let barsAnimated = false;
+    const barObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !barsAnimated) {
+        barsAnimated = true;
+        bars.forEach((bar, i) => {
+          const target = bar.dataset.target;
+          setTimeout(() => { bar.style.width = target + '%'; }, i * 120);
+        });
+      }
+    }, { threshold: 0.3 });
+    const barSection = document.getElementById('barChart');
+    if (barSection) barObserver.observe(barSection);
+
+    /* ── Smooth scroll for all anchors ── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    /* ── Contact form ── */
+    const form  = document.getElementById('contactForm');
+    const toast = document.getElementById('toast');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const msg   = document.getElementById('message').value.trim();
+      if (!name || !email || !msg) {
+        toast.textContent = '😾 Пожалуйста, заполните все поля!';
+        toast.style.background = '#8B2A2A';
+      } else {
+        toast.textContent = '🐾 Мурр! Сообщение отправлено!';
+        toast.style.background = 'var(--brown)';
+        form.reset();
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    });
+  </script>
+</body>
+</html>
